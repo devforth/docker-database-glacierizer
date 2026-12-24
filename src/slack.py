@@ -51,9 +51,7 @@ def send_slack_message(environment, message, type='SUCCESS'):
         logger.exception(e)
 
 
-def sizeof_fmt(num):
-    for unit in ['B', 'KiB', 'MiB', 'GiB', 'TiB']:
-        if abs(num) < 1024.0:
-            return "%.1f%s" % (num, unit)
-        num /= 1024.0
-    return "%.1f%s" % (num, 'PiB')
+def format_file_size(size):
+    units = ('B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB')
+    power = min((max(size, 1).bit_length() - 1) // 10, len(units) - 1)
+    return f"{size / 1024 ** power:.1f}{units[power]}"

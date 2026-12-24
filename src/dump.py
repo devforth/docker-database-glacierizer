@@ -9,7 +9,7 @@ from pathlib import Path
 import botocore.exceptions
 
 from datetime import datetime
-from slack import send_slack_message, sizeof_fmt
+from slack import send_slack_message, format_file_size
 from clickhouse_driver import Client as ClickhouseClient
 
 
@@ -367,12 +367,12 @@ def dump_database(environment):
 
                 logger.info('Archive upload done.')
                 remove_older_dumps(env = environment)
-                send_slack_message(environment, f"Successfully created and uploaded DB dump ({sizeof_fmt(file_size)}).")
+                send_slack_message(environment, f"Successfully created and uploaded DB dump ({format_file_size(file_size)}).")
 
     except Exception as e:
         logger.exception(e)
         send_slack_message(
             environment,
-            f"Failed to upload DB dump ({sizeof_fmt(file_size)}) to AWS S3 ({storage_class_map.get(environment.get('GLACIER_STORAGE_CLASS'), 'UNKNOWN')}). Please check the error in the container logs.",
+            f"Failed to upload DB dump ({format_file_size(file_size)}) to AWS S3 ({storage_class_map.get(environment.get('GLACIER_STORAGE_CLASS'), 'UNKNOWN')}). Please check the error in the container logs.",
             'FAIL'
         )
